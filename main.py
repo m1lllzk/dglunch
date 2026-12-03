@@ -5,7 +5,7 @@
 import streamlit as st
 
 # 1. 페이지 기본 설정 (브라우저 탭 제목과 아이콘)
-st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
+st.set_page_config(page_title="오늘의 급식은?", page_icon="❤️")
 
 # 2. 앱 제목
 st.title("두근두근 급식실")
