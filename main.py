@@ -6,7 +6,7 @@ import random  # 눈송이의 위치와 속도를 무작위로 정할 때 사용
 import streamlit as st
 
 # 1. 페이지 기본 설정 (브라우저 탭 제목과 아이콘)
-st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
+st.set_page_config(page_title="오늘의 급식은??", page_icon="❤️")
 
 # 2. 배경(남색)과 글자색을 바꾸는 CSS
 st.markdown(
