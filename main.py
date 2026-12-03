@@ -46,4 +46,94 @@ def add_heart(menu_name):
     st.session_state.hearts[menu_name] += 1
 
 
-# 8. 메뉴를 한 줄
+# 8. 메뉴를 한 줄씩 보여 주기 (그림 / 메뉴 이름 / 하트 버튼)
+for menu in menus:
+    col1, col2, col3 = st.columns([2, 3, 2])
+
+    with col1:
+        st.image(menu_images[menu], width=120)
+
+    with col2:
+        st.write(f"### {menu}")
+
+    with col3:
+        st.button(
+            f"❤️ {st.session_state.hearts[menu]}",
+            key=f"heart_{menu}",
+            on_click=add_heart,
+            args=(menu,),
+        )
+
+
+# 9. 식판 칸 하나를 HTML로 만드는 함수
+def make_cell(menu):
+    hearts = st.session_state.hearts[menu]
+    # 음식 사진 크기 = 최소 크기 + (하트 수 x 한 번에 커지는 크기), 최대 크기는 넘지 않게
+    size = min(MAX_SIZE, MIN_SIZE + hearts * STEP)
+    # 식판 안에는 하트 수를 보여 주지 않고, 사진과 메뉴 이름만 넣습니다.
+    return (
+        '<div class="cell">'
+        f'<img src="{menu_images[menu]}" style="width:{size}px; height:{size}px;">'
+        f'<div class="name">{menu}</div>'
+        "</div>"
+    )
+
+
+# 위쪽 칸들(남은 메뉴 5개), 아래쪽 칸들(밥, 국)
+top_cells = "".join(make_cell(m) for m in top_menus)
+bottom_cells = "".join(make_cell(m) for m in bottom_menus)
+
+# 10. 식판 그리기 (화면 맨 아래)
+st.divider()
+st.subheader("🍱 나의 식판")
+st.caption("하트를 많이 받은 음식일수록 식판 위에서 커져요!")
+
+# (HTML 줄 앞에 공백을 넣으면 코드 상자로 바뀌므로 왼쪽에 붙여 씁니다.)
+tray_html = f"""
+<style>
+.wrap {{ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }}
+.tray {{
+  display: grid;
+  grid-template-rows: {ROW_RATIO};
+  gap: 10px;
+  background: #b0bec5;
+  border: 8px solid #78909c;
+  border-radius: 24px;
+  padding: 14px;
+  flex: 1;
+  min-width: 320px;
+  height: 480px;
+}}
+.row {{ display: grid; gap: 10px; }}
+.top {{ grid-template-columns: repeat({len(top_menus)}, 1fr); }}
+.bottom {{
+  grid-template-columns: repeat({len(bottom_menus)}, 1fr);
+  width: {BOTTOM_WIDTH};
+  margin: 0 auto;
+}}
+.cell {{
+  background: #eceff1;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+}}
+.cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 100%; }}
+.name {{ font-size: 12px; font-weight: bold; margin-top: 4px; color: #263238; }}
+.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 110px; line-height: 1; }}
+</style>
+<div class="wrap">
+<div class="tray">
+<div class="row top">{top_cells}</div>
+<div class="row bottom">{bottom_cells}</div>
+</div>
+<div class="tools"><div>🥄</div><div>🥢</div></div>
+</div>
+"""
+
+# unsafe_allow_html=True를 써야 HTML 모양 그대로 화면에 나타납니다.
+st.markdown(tray_html, unsafe_allow_html=True)
