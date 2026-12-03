@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (식판 세로 압축 버전)
+# '두근두근 급식실' 스트림릿 앱 (식판 크기 확대, 물 제거 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -30,13 +30,12 @@ bottom_menus = ["친환경잡곡밥", "설렁탕"]
 top_menus = [m for m in menus if m not in bottom_menus]  # 남은 5개
 
 # 5. 식판 모양 설정 (숫자를 바꿔서 실험해 보세요!)
-MIN_SIZE = 30          # 하트가 0개일 때 음식 사진 크기(픽셀)
-MAX_SIZE = 90          # 최대 크기(픽셀)
+MIN_SIZE = 40          # 하트가 0개일 때 음식 사진 크기(픽셀)
+MAX_SIZE = 110         # 최대 크기(픽셀)
 STEP = 8               # 하트 1개당 커지는 크기(픽셀)
 ROW_RATIO = "2fr 4fr"  # 위:아래 높이 비율
-TRAY_HEIGHT = 380      # 식판 전체 높이(픽셀) - 더 압축하려면 줄이세요
+TRAY_HEIGHT = 440      # 식판 전체 높이(픽셀)
 EDGE = 14              # 식판 바깥 두께 = 칸 사이 벽 두께(픽셀)
-WATER = "🥛"           # 물컵 모양
 
 # 6. 하트 수를 저장할 공간 만들기
 if "hearts" not in st.session_state:
@@ -139,7 +138,7 @@ tray_html = f"""
 <div class="top">{top_cells}</div>
 <div class="bottom">{bottom_cells}</div>
 </div>
-<div class="tools"><div class="row"><span>🥄</span><span>🥢</span><span>{WATER}</span></div></div>
+<div class="tools"><div class="row"><span>🥄</span><span>🥢</span></div></div>
 </div>
 """
 
