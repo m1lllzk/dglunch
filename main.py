@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (식판 칸 크기 조정 버전)
+# '두근두근 급식실' 스트림릿 앱 (식판 가로 통 + 물 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -30,11 +30,12 @@ bottom_menus = ["친환경잡곡밥", "설렁탕"]
 top_menus = [m for m in menus if m not in bottom_menus]  # 남은 5개
 
 # 5. 식판 모양 설정 (숫자를 바꿔서 실험해 보세요!)
-MIN_SIZE = 40            # 하트가 0개일 때 음식 사진 크기(픽셀)
-MAX_SIZE = 130           # 최대 크기(픽셀)
-STEP = 10                # 하트 1개당 커지는 크기(픽셀)
-ROW_RATIO = "2fr 3fr"    # 위:아래 높이 비율 (처음 요청한 비율은 "2fr 5fr")
-BOTTOM_WIDTH = "70%"     # 아래쪽 밥·국 칸이 차지하는 가로 폭
+MIN_SIZE = 40          # 하트가 0개일 때 음식 사진 크기(픽셀)
+MAX_SIZE = 110         # 최대 크기(픽셀)
+STEP = 10              # 하트 1개당 커지는 크기(픽셀)
+ROW_RATIO = "2fr 5fr"  # 위:아래 높이 비율
+EDGE = 14              # 식판 바깥 두께와 칸 사이 간격(픽셀) - 같은 값을 써서 두께를 맞춥니다
+WATER = "🥛"           # 물컵 모양 (바꾸고 싶으면 다른 이모지를 넣어 보세요)
 
 # 6. 하트 수를 저장할 공간 만들기
 if "hearts" not in st.session_state:
@@ -95,21 +96,23 @@ tray_html = f"""
 .tray {{
   display: grid;
   grid-template-rows: {ROW_RATIO};
-  gap: 10px;
+  gap: {EDGE}px;
   background: #b0bec5;
-  border: 8px solid #78909c;
   border-radius: 24px;
-  padding: 14px;
+  padding: {EDGE}px;
   flex: 1;
   min-width: 320px;
-  height: 480px;
+  height: 560px;
 }}
-.row {{ display: grid; gap: 10px; }}
-.top {{ grid-template-columns: repeat({len(top_menus)}, 1fr); }}
+.top {{
+  display: grid;
+  grid-template-columns: repeat({len(top_menus)}, 1fr);
+  gap: {EDGE}px;
+}}
 .bottom {{
-  grid-template-columns: repeat({len(bottom_menus)}, 1fr);
-  width: {BOTTOM_WIDTH};
-  margin: 0 auto;
+  display: grid;
+  grid-template-rows: repeat({len(bottom_menus)}, 1fr);
+  gap: {EDGE}px;
 }}
 .cell {{
   background: #eceff1;
@@ -124,14 +127,15 @@ tray_html = f"""
 }}
 .cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 100%; }}
 .name {{ font-size: 12px; font-weight: bold; margin-top: 4px; color: #263238; }}
-.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 110px; line-height: 1; }}
+.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 90px; line-height: 1; }}
+.tools .row {{ display: flex; gap: 10px; }}
 </style>
 <div class="wrap">
 <div class="tray">
-<div class="row top">{top_cells}</div>
-<div class="row bottom">{bottom_cells}</div>
+<div class="top">{top_cells}</div>
+<div class="bottom">{bottom_cells}</div>
 </div>
-<div class="tools"><div>🥄</div><div>🥢</div></div>
+<div class="tools"><div class="row"><span>🥄</span><span>🥢</span></div><div>{WATER}</div></div>
 </div>
 """
 
