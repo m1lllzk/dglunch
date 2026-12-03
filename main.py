@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (평범한 식판 모양 버전)
+# '두근두근 급식실' 스트림릿 앱 (식판 세로 압축 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -30,10 +30,11 @@ bottom_menus = ["친환경잡곡밥", "설렁탕"]
 top_menus = [m for m in menus if m not in bottom_menus]  # 남은 5개
 
 # 5. 식판 모양 설정 (숫자를 바꿔서 실험해 보세요!)
-MIN_SIZE = 40          # 하트가 0개일 때 음식 사진 크기(픽셀)
-MAX_SIZE = 110         # 최대 크기(픽셀)
-STEP = 10              # 하트 1개당 커지는 크기(픽셀)
-ROW_RATIO = "2fr 5fr"  # 위:아래 높이 비율
+MIN_SIZE = 30          # 하트가 0개일 때 음식 사진 크기(픽셀)
+MAX_SIZE = 90          # 최대 크기(픽셀)
+STEP = 8               # 하트 1개당 커지는 크기(픽셀)
+ROW_RATIO = "2fr 4fr"  # 위:아래 높이 비율
+TRAY_HEIGHT = 380      # 식판 전체 높이(픽셀) - 더 압축하려면 줄이세요
 EDGE = 14              # 식판 바깥 두께 = 칸 사이 벽 두께(픽셀)
 WATER = "🥛"           # 물컵 모양
 
@@ -101,18 +102,20 @@ tray_html = f"""
   padding: {EDGE}px;
   flex: 1;
   min-width: 320px;
-  height: 560px;
+  height: {TRAY_HEIGHT}px;
   box-sizing: border-box;
 }}
 .top {{
   display: grid;
   grid-template-columns: repeat({len(top_menus)}, 1fr);
   gap: {EDGE}px;
+  min-height: 0;
 }}
 .bottom {{
   display: grid;
   grid-template-columns: repeat({len(bottom_menus)}, 1fr);
   gap: {EDGE}px;
+  min-height: 0;
 }}
 .cell {{
   background: #eceff1;
@@ -123,11 +126,12 @@ tray_html = f"""
   justify-content: center;
   text-align: center;
   overflow: hidden;
+  min-height: 0;
   box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
 }}
 .cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 100%; }}
 .name {{ font-size: 12px; font-weight: bold; margin-top: 4px; color: #263238; }}
-.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 80px; line-height: 1; }}
+.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 70px; line-height: 1; }}
 .tools .row {{ display: flex; gap: 10px; }}
 </style>
 <div class="wrap">
