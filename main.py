@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (남색 눈 내리는 배경 버전)
+# '두근두근 급식실' 스트림릿 앱 (버튼 숫자 검은색 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import random  # 눈송이의 위치와 속도를 무작위로 정할 때 사용합니다.
@@ -10,12 +10,24 @@ st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
 # 2. 배경(남색)과 글자색을 바꾸는 CSS
 # 스트림릿 앱 전체 영역(.stApp)의 배경을 남색으로 칠하고, 글자는 밝게 만듭니다.
+# 단, 버튼(.stButton) 안의 글자는 검은색으로 따로 지정합니다.
+# 버튼 배경이 어두우면 검은 글씨가 안 보이므로 흰색 계열로 바꿔 줍니다.
 st.markdown(
     """
 <style>
 .stApp { background: #0d1b4c; }
 .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp span,
 .stApp label, .stApp div[data-testid="stCaptionContainer"] { color: #f1f5ff; }
+
+/* 좋아요/싫어요 버튼: 배경은 밝게, 글자(숫자)는 검은색 */
+.stApp .stButton button {
+  background-color: #f1f5ff;
+  border: 1px solid #c5cae9;
+}
+.stApp .stButton button,
+.stApp .stButton button p,
+.stApp .stButton button span,
+.stApp .stButton button div { color: #000000 !important; }
 </style>
 """,
     unsafe_allow_html=True,
