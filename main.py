@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (인터넷 주소로 그림 불러오기 버전)
+# '두근두근 급식실' 스트림릿 앱 (식판 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -12,7 +12,6 @@ st.title("두근두근 급식실")
 st.subheader("12월 3일(목) 점심 메뉴")
 
 # 3. 메뉴 이름과 그림 주소(URL)를 짝지어 둔 딕셔너리
-# 딕셔너리는 '이름: 값' 형태로 짝을 지어 저장하는 자료형입니다.
 menu_images = {
     "친환경잡곡밥": "https://greatsong.github.io/screens/meal/d/c53d23e437.webp",
     "꿀호떡": "https://greatsong.github.io/screens/meal/d/59b516dc57.webp",
@@ -26,41 +25,101 @@ menu_images = {
 # 메뉴 이름 목록만 따로 꺼냅니다.
 menus = list(menu_images.keys())
 
-# 4. 하트 수를 저장할 공간 만들기
+# 4. 식판 속 음식 크기 설정 (숫자를 바꿔서 실험해 보세요!)
+MIN_SIZE = 50    # 하트가 0개일 때 음식 사진 크기(픽셀)
+MAX_SIZE = 150   # 사진이 아무리 커져도 넘지 않는 최대 크기(픽셀)
+STEP = 10        # 하트 1개당 커지는 크기(픽셀)
+
+# 5. 하트 수를 저장할 공간 만들기
 # st.session_state는 버튼을 눌러 화면이 다시 실행되어도 값을 기억해 줍니다.
-# 처음 실행할 때만 메뉴마다 하트 수를 0으로 만들어 둡니다.
 if "hearts" not in st.session_state:
     st.session_state.hearts = {menu: 0 for menu in menus}
 
 
-# 5. 버튼을 눌렀을 때 실행될 함수
+# 6. 버튼을 눌렀을 때 실행될 함수
 def add_heart(menu_name):
     # 해당 메뉴의 하트 수를 1 증가시킵니다.
     st.session_state.hearts[menu_name] += 1
 
 
-# 6. 메뉴를 한 줄씩 보여 주기
+# 7. 메뉴를 한 줄씩 보여 주기 (그림 / 메뉴 이름 / 하트 버튼)
 for menu in menus:
-    # 화면을 세 칸으로 나눕니다. (그림 / 메뉴 이름 / 하트 버튼)
-    # 그림이 메뉴 이름의 왼쪽에 오도록 첫 번째 칸에 둡니다.
     col1, col2, col3 = st.columns([2, 3, 2])
 
     with col1:
-        # 인터넷 주소의 그림을 불러와 보여 줍니다.
-        # width=120은 그림의 가로 크기(픽셀)입니다.
         st.image(menu_images[menu], width=120)
 
     with col2:
-        # 메뉴 이름을 글자로 보여 줍니다.
         st.write(f"### {menu}")
 
     with col3:
         # 버튼 글자에 하트 수를 함께 표시합니다.
-        # key는 버튼마다 다른 이름표(중복되면 오류가 납니다).
-        # on_click은 버튼을 눌렀을 때 실행할 함수, args는 그 함수에 넘겨줄 값입니다.
         st.button(
             f"❤️ {st.session_state.hearts[menu]}",
             key=f"heart_{menu}",
             on_click=add_heart,
             args=(menu,),
         )
+
+# 8. 식판 그리기 (화면 맨 아래)
+st.divider()
+st.subheader("🍱 나의 식판")
+st.caption("하트를 많이 받은 음식일수록 식판 위에서 커져요!")
+
+# 식판의 각 칸을 HTML 글자로 하나씩 만들어 모읍니다.
+cells = ""
+for menu in menus:
+    hearts = st.session_state.hearts[menu]
+    # 음식 사진 크기 = 최소 크기 + (하트 수 x 한 번에 커지는 크기)
+    # min()은 둘 중 작은 값을 골라서, 최대 크기를 넘지 않게 막아 줍니다.
+    size = min(MAX_SIZE, MIN_SIZE + hearts * STEP)
+
+    # 칸 하나: 음식 사진 + 메뉴 이름 + 하트 수
+    cells += (
+        '<div class="cell">'
+        f'<img src="{menu_images[menu]}" style="width:{size}px; height:{size}px;">'
+        f'<div class="name">{menu}</div>'
+        f'<div class="count">❤️ {hearts}</div>'
+        "</div>"
+    )
+
+# 식판 모양을 꾸미는 CSS와 전체 HTML
+# (HTML 줄 앞에 공백을 넣으면 코드 상자로 바뀌어 버리니 왼쪽에 붙여 씁니다.)
+tray_html = f"""
+<style>
+.wrap {{ display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }}
+.tray {{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  background: #b0bec5;
+  border: 8px solid #78909c;
+  border-radius: 24px;
+  padding: 14px;
+  flex: 1;
+  min-width: 300px;
+}}
+.cell {{
+  background: #eceff1;
+  border-radius: 16px;
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+}}
+.cell img {{ object-fit: cover; border-radius: 50%; transition: all 0.4s; }}
+.name {{ font-size: 13px; font-weight: bold; margin-top: 6px; color: #263238; }}
+.count {{ font-size: 12px; color: #c62828; }}
+.tools {{ display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: 56px; }}
+</style>
+<div class="wrap">
+<div class="tray">{cells}</div>
+<div class="tools"><div>🥄</div><div>🥢</div></div>
+</div>
+"""
+
+# unsafe_allow_html=True를 써야 HTML 모양 그대로 화면에 나타납니다.
+st.markdown(tray_html, unsafe_allow_html=True)
