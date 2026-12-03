@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (모바일 대응 + 높아지는 시상대 버전)
+# '두근두근 급식실' 스트림릿 앱 (식판 크기 복구 + 숟가락·젓가락 축소 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import random  # 눈송이의 위치와 속도를 무작위로 정할 때 사용합니다.
@@ -114,7 +114,7 @@ BOTTOM_MAX_SIZE = 150  # 밥·국이 가장 커질 때의 크기(픽셀)
 STEP = 8               # 점수 1점당 변하는 크기(픽셀)
 ROW_RATIO = "2fr 4fr"  # 위:아래 높이 비율
 EDGE = 14              # 식판 바깥 두께 = 칸 사이 벽 두께(픽셀)
-TRAY_WIDTH = 900       # 식판 기준 가로(픽셀) - 화면이 좁으면 이 비율 그대로 줄어듭니다
+TRAY_WIDTH = 600       # 식판 기준 가로(픽셀) - 화면이 좁으면 이 비율 그대로 줄어듭니다
 TRAY_HEIGHT = 440      # 식판 기준 세로(픽셀)
 STAND_BASE = 60        # 시상대 단상의 기본 높이(픽셀)
 STAND_STEP = 12        # 점수 1점당 단상이 높아지는 높이(픽셀)
@@ -255,8 +255,7 @@ st.divider()
 st.subheader("🍱 나의 식판")
 st.caption("좋아요가 많을수록 커지고, 싫어요가 많을수록 작아져요!")
 
-# 식판 전체(숟가락 + 식판 + 젓가락)를 한 줄로 두고, 화면이 좁으면 통째로 축소합니다.
-# 축소는 CSS의 zoom이 아니라 SVG 대신 'width:100%' + aspect-ratio 비율로 처리합니다.
+# 식판 전체(숟가락 + 식판 + 젓가락)를 한 줄로 두고, 화면이 좁으면 비율 그대로 줄어듭니다.
 tray_html = f"""
 <style>
 .scene {{
@@ -267,7 +266,7 @@ tray_html = f"""
   gap: 1.5%;
   width: 100%;
 }}
-.tool {{ font-size: clamp(28px, 8vw, 80px); line-height: 1; flex: 0 0 auto; }}
+.tool {{ font-size: clamp(18px, 5vw, 36px); line-height: 1; flex: 0 0 auto; }}
 .tray {{
   display: grid;
   grid-template-rows: {ROW_RATIO};
@@ -309,7 +308,7 @@ tray_html = f"""
   box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
 }}
 .cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 90%; max-height: 80%; }}
-.name {{ font-size: clamp(8px, 1.6vw, 12px); font-weight: bold; margin-top: 4px; color: #263238 !important; }}
+.name {{ font-size: clamp(8px, 1.8vw, 12px); font-weight: bold; margin-top: 4px; color: #263238 !important; }}
 </style>
 <div class="scene">
 <div class="tool">🥄</div>
