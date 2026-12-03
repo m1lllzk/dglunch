@@ -1,5 +1,5 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (식판 가로 통 + 물 버전)
+# '두근두근 급식실' 스트림릿 앱 (평범한 식판 모양 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import streamlit as st
@@ -25,7 +25,7 @@ menu_images = {
 # 메뉴 이름 목록만 따로 꺼냅니다.
 menus = list(menu_images.keys())
 
-# 4. 식판 아래쪽 칸에 들어갈 메뉴(밥, 국)와 위쪽 칸에 들어갈 나머지 메뉴
+# 4. 식판 아래쪽 칸(밥, 국)과 위쪽 칸(나머지 메뉴)
 bottom_menus = ["친환경잡곡밥", "설렁탕"]
 top_menus = [m for m in menus if m not in bottom_menus]  # 남은 5개
 
@@ -34,8 +34,8 @@ MIN_SIZE = 40          # 하트가 0개일 때 음식 사진 크기(픽셀)
 MAX_SIZE = 110         # 최대 크기(픽셀)
 STEP = 10              # 하트 1개당 커지는 크기(픽셀)
 ROW_RATIO = "2fr 5fr"  # 위:아래 높이 비율
-EDGE = 14              # 식판 바깥 두께와 칸 사이 간격(픽셀) - 같은 값을 써서 두께를 맞춥니다
-WATER = "🥛"           # 물컵 모양 (바꾸고 싶으면 다른 이모지를 넣어 보세요)
+EDGE = 14              # 식판 바깥 두께 = 칸 사이 벽 두께(픽셀)
+WATER = "🥛"           # 물컵 모양
 
 # 6. 하트 수를 저장할 공간 만들기
 if "hearts" not in st.session_state:
@@ -69,9 +69,9 @@ for menu in menus:
 # 9. 식판 칸 하나를 HTML로 만드는 함수
 def make_cell(menu):
     hearts = st.session_state.hearts[menu]
-    # 음식 사진 크기 = 최소 크기 + (하트 수 x 한 번에 커지는 크기), 최대 크기는 넘지 않게
+    # 사진 크기 = 최소 크기 + (하트 수 x 한 번에 커지는 크기), 최대 크기는 넘지 않게
     size = min(MAX_SIZE, MIN_SIZE + hearts * STEP)
-    # 식판 안에는 하트 수를 보여 주지 않고, 사진과 메뉴 이름만 넣습니다.
+    # 식판 안에는 하트 수를 보여 주지 않습니다.
     return (
         '<div class="cell">'
         f'<img src="{menu_images[menu]}" style="width:{size}px; height:{size}px;">'
@@ -80,7 +80,6 @@ def make_cell(menu):
     )
 
 
-# 위쪽 칸들(남은 메뉴 5개), 아래쪽 칸들(밥, 국)
 top_cells = "".join(make_cell(m) for m in top_menus)
 bottom_cells = "".join(make_cell(m) for m in bottom_menus)
 
@@ -97,12 +96,13 @@ tray_html = f"""
   display: grid;
   grid-template-rows: {ROW_RATIO};
   gap: {EDGE}px;
-  background: #b0bec5;
+  background: #78909c;
   border-radius: 24px;
   padding: {EDGE}px;
   flex: 1;
   min-width: 320px;
   height: 560px;
+  box-sizing: border-box;
 }}
 .top {{
   display: grid;
@@ -111,7 +111,7 @@ tray_html = f"""
 }}
 .bottom {{
   display: grid;
-  grid-template-rows: repeat({len(bottom_menus)}, 1fr);
+  grid-template-columns: repeat({len(bottom_menus)}, 1fr);
   gap: {EDGE}px;
 }}
 .cell {{
@@ -123,11 +123,11 @@ tray_html = f"""
   justify-content: center;
   text-align: center;
   overflow: hidden;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.25);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
 }}
 .cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 100%; }}
 .name {{ font-size: 12px; font-weight: bold; margin-top: 4px; color: #263238; }}
-.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 90px; line-height: 1; }}
+.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 80px; line-height: 1; }}
 .tools .row {{ display: flex; gap: 10px; }}
 </style>
 <div class="wrap">
@@ -135,7 +135,7 @@ tray_html = f"""
 <div class="top">{top_cells}</div>
 <div class="bottom">{bottom_cells}</div>
 </div>
-<div class="tools"><div class="row"><span>🥄</span><span>🥢</span></div><div>{WATER}</div></div>
+<div class="tools"><div class="row"><span>🥄</span><span>🥢</span><span>{WATER}</span></div></div>
 </div>
 """
 
