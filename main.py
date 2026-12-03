@@ -1,14 +1,14 @@
 # main.py
-# '두근두근 급식실' 스트림릿 앱 (시상식 순위 추가 버전)
+# '두근두근 급식실' 스트림릿 앱 (모바일 대응 + 높아지는 시상대 버전)
 # 실행 방법(내 컴퓨터): streamlit run main.py
 
 import random  # 눈송이의 위치와 속도를 무작위로 정할 때 사용합니다.
 import streamlit as st
 
 # 1. 페이지 기본 설정 (브라우저 탭 제목과 아이콘)
-st.set_page_config(page_title="오늘의 급식은??", page_icon="❤️")
+st.set_page_config(page_title="두근두근 급식실", page_icon="❤️")
 
-# 2. 배경(남색)과 글자색을 바꾸는 CSS
+# 2. 배경(남색), 글자색, 버튼 모양, 모바일에서도 가로 배치를 유지하는 CSS
 st.markdown(
     """
 <style>
@@ -25,6 +25,22 @@ st.markdown(
 .stApp .stButton button p,
 .stApp .stButton button span,
 .stApp .stButton button div { color: #000000 !important; }
+
+/* 핸드폰(좁은 화면)에서도 칸들이 세로로 쌓이지 않고 PC처럼 가로로 놓이게 합니다. */
+div[data-testid="stHorizontalBlock"] {
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+}
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"],
+div[data-testid="stHorizontalBlock"] > div[data-testid="column"] {
+  min-width: 0 !important;
+}
+/* 좁은 화면에서는 메뉴 이름 글자와 버튼을 조금 작게 */
+@media (max-width: 640px) {
+  .stApp h3 { font-size: 1rem !important; }
+  .stApp .stButton button { padding: 0.25rem 0.4rem; font-size: 0.85rem; }
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -88,7 +104,7 @@ menus = list(menu_images.keys())
 bottom_menus = ["친환경잡곡밥", "설렁탕"]
 top_menus = [m for m in menus if m not in bottom_menus]  # 남은 5개
 
-# 7. 식판 모양 설정 (숫자를 바꿔서 실험해 보세요!)
+# 7. 모양 설정 (숫자를 바꿔서 실험해 보세요!)
 MIN_SIZE = 30          # 사진이 가장 작아질 때의 크기(픽셀)
 BASE_SIZE = 70         # 점수 0일 때의 기본 크기(픽셀)
 MAX_SIZE = 110         # 가장 커질 때의 크기(픽셀)
@@ -97,8 +113,12 @@ BOTTOM_BASE_SIZE = 110 # 밥·국의 기본 크기(픽셀)
 BOTTOM_MAX_SIZE = 150  # 밥·국이 가장 커질 때의 크기(픽셀)
 STEP = 8               # 점수 1점당 변하는 크기(픽셀)
 ROW_RATIO = "2fr 4fr"  # 위:아래 높이 비율
-TRAY_HEIGHT = 440      # 식판 전체 높이(픽셀)
 EDGE = 14              # 식판 바깥 두께 = 칸 사이 벽 두께(픽셀)
+TRAY_WIDTH = 900       # 식판 기준 가로(픽셀) - 화면이 좁으면 이 비율 그대로 줄어듭니다
+TRAY_HEIGHT = 440      # 식판 기준 세로(픽셀)
+STAND_BASE = 60        # 시상대 단상의 기본 높이(픽셀)
+STAND_STEP = 12        # 점수 1점당 단상이 높아지는 높이(픽셀)
+STAND_MAX = 220        # 단상 최대 높이(픽셀)
 
 # 8. 좋아요/싫어요 수를 저장할 공간 만들기
 if "hearts" not in st.session_state:
@@ -124,8 +144,7 @@ def get_score(menu_name):
 # 10. 시상식 순위 만들기 (맨 위에 보여 줍니다)
 st.header("🏆 오늘의 급식 시상식")
 
-# 점수가 높은 순으로 정렬합니다. (sorted는 점수 기준으로 줄을 세워 주는 함수)
-# 점수가 같으면 원래 메뉴 순서를 유지합니다.
+# 점수가 높은 순으로 줄을 세웁니다.
 ranked = sorted(menus, key=get_score, reverse=True)
 # 점수가 0보다 큰 메뉴 중 상위 3개만 시상대에 올립니다.
 podium_menus = [m for m in ranked if get_score(m) > 0][:3]
@@ -133,40 +152,40 @@ podium_menus = [m for m in ranked if get_score(m) > 0][:3]
 if len(podium_menus) == 0:
     st.caption("아직 순위가 없어요. 좋아요를 눌러 1등을 뽑아 보세요! 👇")
 else:
-    # 등수별 설정: (메달, 단상 높이, 단상 색)
     medals = ["🥇", "🥈", "🥉"]
-    heights = [150, 110, 80]
     colors = ["#ffd54f", "#cfd8dc", "#d7a173"]
 
-    # 화면 배치 순서는 2등 - 1등 - 3등입니다. (등수 번호는 0부터 시작: 0=1등)
+    # 화면 배치 순서는 2등 - 1등 - 3등입니다. (0=1등)
     order = [1, 0, 2]
     podium_html = ""
     for rank in order:
         if rank < len(podium_menus):
             name = podium_menus[rank]
+            score = get_score(name)
+            # 단상 높이 = 기본 높이 + 점수 x 높이 단계 (최대 높이를 넘지 않게)
+            stand_h = min(STAND_MAX, STAND_BASE + score * STAND_STEP)
             podium_html += (
                 '<div class="pod">'
                 f'<div class="medal">{medals[rank]}</div>'
                 f'<img src="{menu_images[name]}">'
                 f'<div class="pname">{name}</div>'
-                f'<div class="score">{get_score(name)}점</div>'
-                f'<div class="stand" style="height:{heights[rank]}px; background:{colors[rank]};">'
+                f'<div class="score">{score}점</div>'
+                f'<div class="stand" style="height:{stand_h}px; background:{colors[rank]};">'
                 f'{rank + 1}</div>'
                 "</div>"
             )
         else:
-            # 해당 등수가 비어 있으면 자리만 비워 둡니다.
             podium_html += '<div class="pod"></div>'
 
     st.markdown(
         f"""
 <style>
-.podium {{ display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 10px 0 20px 0; }}
-.pod {{ flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: center; text-align: center; }}
-.pod .medal {{ font-size: 34px; line-height: 1; }}
-.pod img {{ width: 80px; height: 80px; object-fit: cover; border-radius: 50%; margin: 4px 0; }}
-.pod .pname {{ font-size: 13px; font-weight: bold; color: #f1f5ff; }}
-.pod .score {{ font-size: 12px; color: #ffe082; margin-bottom: 4px; }}
+.podium {{ display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: 8px; margin: 10px 0 20px 0; }}
+.pod {{ flex: 1; min-width: 0; max-width: 170px; display: flex; flex-direction: column; align-items: center; text-align: center; }}
+.pod .medal {{ font-size: clamp(22px, 6vw, 34px); line-height: 1; }}
+.pod img {{ width: clamp(48px, 14vw, 80px); height: clamp(48px, 14vw, 80px); object-fit: cover; border-radius: 50%; margin: 4px 0; }}
+.pod .pname {{ font-size: clamp(10px, 2.8vw, 13px); font-weight: bold; color: #f1f5ff; }}
+.pod .score {{ font-size: clamp(10px, 2.6vw, 12px); color: #ffe082; margin-bottom: 4px; }}
 .pod .stand {{
   width: 100%;
   border-radius: 10px 10px 0 0;
@@ -176,6 +195,7 @@ else:
   font-size: 32px;
   font-weight: bold;
   color: #263238;
+  transition: height 0.4s;
 }}
 </style>
 <div class="podium">{podium_html}</div>
@@ -213,7 +233,6 @@ for menu in menus:
 
 
 # 12. 식판 칸 하나를 HTML로 만드는 함수
-# is_bottom이 True이면 밥·국 칸이라서 더 큰 크기 설정을 씁니다.
 def make_cell(menu, is_bottom=False):
     score = get_score(menu)
     if is_bottom:
@@ -236,10 +255,19 @@ st.divider()
 st.subheader("🍱 나의 식판")
 st.caption("좋아요가 많을수록 커지고, 싫어요가 많을수록 작아져요!")
 
-# (HTML 줄 앞에 공백을 넣으면 코드 상자로 바뀌므로 왼쪽에 붙여 씁니다.)
+# 식판 전체(숟가락 + 식판 + 젓가락)를 한 줄로 두고, 화면이 좁으면 통째로 축소합니다.
+# 축소는 CSS의 zoom이 아니라 SVG 대신 'width:100%' + aspect-ratio 비율로 처리합니다.
 tray_html = f"""
 <style>
-.wrap {{ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }}
+.scene {{
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5%;
+  width: 100%;
+}}
+.tool {{ font-size: clamp(28px, 8vw, 80px); line-height: 1; flex: 0 0 auto; }}
 .tray {{
   display: grid;
   grid-template-rows: {ROW_RATIO};
@@ -247,9 +275,10 @@ tray_html = f"""
   background: #78909c;
   border-radius: 24px;
   padding: {EDGE}px;
-  flex: 1;
-  min-width: 320px;
-  height: {TRAY_HEIGHT}px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: {TRAY_WIDTH}px;
+  aspect-ratio: {TRAY_WIDTH} / {TRAY_HEIGHT};
   box-sizing: border-box;
 }}
 .top {{
@@ -257,12 +286,14 @@ tray_html = f"""
   grid-template-columns: repeat({len(top_menus)}, 1fr);
   gap: {EDGE}px;
   min-height: 0;
+  min-width: 0;
 }}
 .bottom {{
   display: grid;
   grid-template-columns: repeat({len(bottom_menus)}, 1fr);
   gap: {EDGE}px;
   min-height: 0;
+  min-width: 0;
 }}
 .cell {{
   background: #eceff1;
@@ -274,19 +305,19 @@ tray_html = f"""
   text-align: center;
   overflow: hidden;
   min-height: 0;
+  min-width: 0;
   box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
 }}
-.cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 100%; }}
-.name {{ font-size: 12px; font-weight: bold; margin-top: 4px; color: #263238 !important; }}
-.tools {{ display: flex; flex-direction: column; align-items: center; gap: 20px; font-size: 70px; line-height: 1; }}
-.tools .row {{ display: flex; gap: 10px; }}
+.cell img {{ object-fit: cover; border-radius: 50%; border: none; transition: all 0.4s; max-width: 90%; max-height: 80%; }}
+.name {{ font-size: clamp(8px, 1.6vw, 12px); font-weight: bold; margin-top: 4px; color: #263238 !important; }}
 </style>
-<div class="wrap">
+<div class="scene">
+<div class="tool">🥄</div>
 <div class="tray">
 <div class="top">{top_cells}</div>
 <div class="bottom">{bottom_cells}</div>
 </div>
-<div class="tools"><div class="row"><span>🥄</span><span>🥢</span></div></div>
+<div class="tool">🥢</div>
 </div>
 """
 
