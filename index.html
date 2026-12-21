@@ -33,10 +33,30 @@
       background: #e8ecf5;
       box-shadow: inset -16px -16px 0 #c5cbdc, 0 0 0 10px rgba(232, 236, 245, 0.2);
     }
+    .cloud {
+      position: absolute;
+      left: -180px;
+      width: 144px;
+      height: 32px;
+      background: #8e9ac4;
+      opacity: 0.6;
+      animation: drift 70s linear infinite;
+    }
+    .cloud::before {
+      content: "";
+      position: absolute;
+      left: 32px;
+      top: -24px;
+      width: 64px;
+      height: 24px;
+      background: #8e9ac4;
+    }
+    .cloud.one { top: 100px; }
+    .cloud.two { top: 260px; animation-duration: 95s; animation-delay: -45s; }
     .star {
       position: absolute;
-      width: 4px;
-      height: 4px;
+      width: 3px;
+      height: 3px;
       background: #fff6a8;
       animation: blink 2s steps(2) infinite;
     }
@@ -47,6 +67,7 @@
       animation: fall linear infinite;
     }
     @keyframes blink { 50% { opacity: 0.2; } }
+    @keyframes drift { to { transform: translateX(calc(100vw + 220px)); } }
     @keyframes fall { to { transform: translate(40px, calc(100vh + 20px)); } }
 
     .ground {
@@ -59,28 +80,38 @@
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23664a38' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23453123' d='M8 8h8v8H8zM40 24h8v8h-8zM16 48h8v8h-8zM56 56h8v8h-8z'/%3E%3Cpath fill='%23806048' d='M32 0h8v8h-8zM0 32h8v8H0zM24 32h8v8h-8zM48 40h8v8h-8z'/%3E%3C/svg%3E") repeat;
     }
 
-    /* 캐릭터와 장식 */
+    /* 장식 */
     .deco {
       position: absolute;
       bottom: 96px;
       shape-rendering: crispEdges;
     }
+    .tree { width: 100px; }
+    .tree.left { left: 17%; }
+    .tree.right { right: 18%; }
+    .snowman { right: 30%; width: 80px; }
+    .xmas { right: 4%; width: 150px; }
+    .gifts { left: 29%; width: 110px; }
+    .light { animation: blink 1s steps(2) infinite; }
+    .light.late { animation-delay: -0.5s; }
+
+    /* 캐릭터 */
     .hero {
-      left: 8%;
+      position: fixed;
+      left: 5%;
       width: 100px;
+      z-index: 2;
       padding: 0;
       border: 0;
       background: none;
       cursor: pointer;
-      z-index: 2;
-      position: fixed;
     }
     .hero svg { display: block; width: 100%; shape-rendering: crispEdges; }
     .hero:hover { animation: jump 0.5s ease infinite; }
     @keyframes jump { 50% { transform: translateY(-16px); } }
     .bubble {
       position: fixed;
-      left: 4%;
+      left: 3%;
       bottom: 260px;
       z-index: 2;
       max-width: 220px;
@@ -88,16 +119,11 @@
       background: #fff;
       border: 4px solid #000;
     }
-    .snowman { right: 30%; width: 80px; }
-    .xmas { right: 4%; width: 150px; }
-    .gifts { left: 28%; width: 110px; }
-    .light { animation: blink 1s steps(2) infinite; }
-    .light.late { animation-delay: -0.5s; }
 
     @media (max-width: 700px) {
       .snowman { right: 36%; width: 60px; }
       .xmas { width: 120px; }
-      .gifts { display: none; }
+      .gifts, .tree { display: none; }
     }
 
     /* 급식판 */
@@ -168,7 +194,21 @@
 <body>
   <div class="scenery" aria-hidden="true">
     <div class="moon"></div>
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
     <div class="ground"></div>
+
+    <!-- 눈 덮인 나무 -->
+    <svg class="deco tree left" viewBox="0 0 12 18">
+      <path fill="#6b4a2b" d="M5 11h2v7H5z"/>
+      <path fill="#24603a" d="M3 1h6v4H3zM0 5h12v7H0z"/>
+      <path fill="#fff" d="M3 1h6v1H3zM0 5h3v1H0zM9 5h3v1H9z"/>
+    </svg>
+    <svg class="deco tree right" viewBox="0 0 12 18">
+      <path fill="#6b4a2b" d="M5 11h2v7H5z"/>
+      <path fill="#2d7245" d="M3 1h6v4H3zM0 5h12v7H0z"/>
+      <path fill="#fff" d="M3 1h6v1H3zM0 5h3v1H0zM9 5h3v1H9z"/>
+    </svg>
 
     <!-- 눈사람 -->
     <svg class="deco snowman" viewBox="0 0 10 16">
@@ -182,3 +222,170 @@
     <svg class="deco xmas" viewBox="0 0 15 20">
       <path fill="#6b4a2b" d="M6 16h3v4H6z"/>
       <path fill="#24603a" d="M5 3h5v4H5zM3 7h9v4H3zM1 11h13v5H1z"/>
+      <path fill="#ffe14d" d="M7 0h1v1h1v1H8v1H7V2H6V1h1z"/>
+      <path class="light" fill="#ff5555" d="M6 5h1v1H6zM9 9h1v1H9zM4 13h1v1H4z"/>
+      <path class="light late" fill="#55ffff" d="M8 4h1v1H8zM5 9h1v1H5zM11 13h1v1h-1z"/>
+    </svg>
+
+    <!-- 선물 상자 -->
+    <svg class="deco gifts" viewBox="0 0 16 9">
+      <path fill="#d33" d="M0 3h7v6H0z"/>
+      <path fill="#36c" d="M9 5h7v4H9z"/>
+      <path fill="#ffe14d" d="M3 3h1v6H3zM1 1h2v2H1zM4 1h2v2H4zM12 5h1v4h-1zM11 4h3v1h-3z"/>
+    </svg>
+  </div>
+
+  <!-- 산타 모자를 쓴 블록 캐릭터 -->
+  <button type="button" class="deco hero" id="hero" aria-label="캐릭터에게 말 걸기">
+    <svg viewBox="0 0 12 20">
+      <path fill="#c98d65" d="M2 3h8v7H2zM0 14h2v2H0zM10 8h2v3h-2z"/>
+      <path fill="#4a2f1d" d="M2 4h8v1H2zM2 5h1v2H2zM9 5h1v2H9z"/>
+      <path fill="#d33" d="M3 0h7v3H3zM10 1h1v3h-1z"/>
+      <path fill="#fff" d="M2 3h8v1H2zM10 4h2v2h-2zM3 6h1v1H3zM8 6h1v1H8z"/>
+      <path fill="#333" d="M4 6h1v1H4zM7 6h1v1H7zM4 8h4v1H4z"/>
+      <path fill="#2e8b57" d="M2 10h8v6H2zM0 10h2v4H0zM10 10h2v1h-2z"/>
+      <path fill="#35478c" d="M2 16h3v3H2zM7 16h3v3H7z"/>
+      <path fill="#333" d="M2 19h3v1H2zM7 19h3v1H7z"/>
+    </svg>
+  </button>
+  <div class="bubble" id="bubble" aria-live="polite">오늘 급식 뭐게? 😋</div>
+
+  <main>
+    <h1>🎄 당곡고 점심 급식 ⛄</h1>
+    <div class="date-bar">
+      <button type="button" id="prev" aria-label="이전 날">◀</button>
+      <input type="date" id="date" aria-label="날짜 선택">
+      <button type="button" id="next" aria-label="다음 날">▶</button>
+    </div>
+    <div class="board">
+      <p id="status" aria-live="polite"></p>
+      <ul id="menu"></ul>
+      <p id="calorie"></p>
+    </div>
+  </main>
+
+  <script>
+    const API_URL = "https://open.neis.go.kr/hub/mealServiceDietInfo";
+    const dateInput = document.getElementById("date");
+    const statusText = document.getElementById("status");
+    const menuList = document.getElementById("menu");
+    const calorieText = document.getElementById("calorie");
+    const scenery = document.querySelector(".scenery");
+
+    // 별과 눈송이 만들기
+    function addParticle(className) {
+      const item = document.createElement("div");
+      item.className = className;
+      item.style.left = `${Math.random() * 100}%`;
+      scenery.appendChild(item);
+      return item;
+    }
+    for (let i = 0; i < 50; i++) {
+      const star = addParticle("star");
+      star.style.top = `${Math.random() * 60}%`;
+      star.style.animationDelay = `${-Math.random() * 2}s`;
+    }
+    for (let i = 0; i < 80; i++) {
+      const snow = addParticle("snow");
+      const size = 3 + Math.random() * 5;
+      const duration = 6 + Math.random() * 8;
+      snow.style.width = snow.style.height = `${size}px`;
+      snow.style.animationDuration = `${duration}s`;
+      snow.style.animationDelay = `${-Math.random() * duration}s`;
+    }
+
+    // 캐릭터를 누르면 대사 바꾸기
+    const lines = ["메리 크리스마스! 🎄", "급식은 골고루! 🥗", "오늘도 공부 파이팅! ✏️", "눈길 조심해! ⛄"];
+    let lineIndex = 0;
+    document.getElementById("hero").addEventListener("click", () => {
+      document.getElementById("bubble").textContent = lines[lineIndex];
+      lineIndex = (lineIndex + 1) % lines.length;
+    });
+
+    let latestRequest = 0;
+
+    // 한국 시간 기준 오늘 날짜 (YYYY-MM-DD)
+    function getKoreaToday() {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Seoul",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+      const get = type => parts.find(p => p.type === type).value;
+      return `${get("year")}-${get("month")}-${get("day")}`;
+    }
+
+    // 날짜를 days일만큼 이동
+    function moveDate(days) {
+      const date = new Date(dateInput.value || getKoreaToday());
+      date.setUTCDate(date.getUTCDate() + days);
+      dateInput.value = date.toISOString().slice(0, 10);
+      loadMeal(dateInput.value);
+    }
+
+    // 메뉴 나누기 + 알레르기 번호 제거
+    function parseMenu(text) {
+      return text
+        .split(/<br\s*\/?>/i)
+        .map(item => item.replace(/\s*\(\s*[\d.\s]+\)/g, "").trim())
+        .filter(item => item !== "");
+    }
+
+    async function loadMeal(date) {
+      const requestId = ++latestRequest;
+      menuList.replaceChildren();
+      calorieText.textContent = "";
+
+      if (!date) {
+        statusText.textContent = "날짜를 선택해 주세요.";
+        return;
+      }
+      statusText.textContent = "눈 속에서 급식 찾는 중...❄️";
+
+      const params = new URLSearchParams({
+        Type: "json",
+        ATPT_OFCDC_SC_CODE: "B10",
+        SD_SCHUL_CODE: "7010073",
+        MMEAL_SC_CODE: "2",
+        MLSV_YMD: date.replaceAll("-", "")
+      });
+
+      try {
+        const response = await fetch(`${API_URL}?${params}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (requestId !== latestRequest) return;
+
+        if (!data.mealServiceDietInfo) {
+          if (data.RESULT?.CODE === "INFO-200") {
+            statusText.textContent = "이 날은 급식이 없습니다.";
+            return;
+          }
+          throw new Error(data.RESULT?.MESSAGE || "알 수 없는 응답");
+        }
+
+        const meal = data.mealServiceDietInfo[1].row[0];
+        for (const name of parseMenu(meal.DDISH_NM)) {
+          const li = document.createElement("li");
+          li.textContent = name;
+          menuList.appendChild(li);
+        }
+        calorieText.textContent = `칼로리: ${meal.CAL_INFO}`;
+        statusText.textContent = "";
+      } catch (error) {
+        if (requestId !== latestRequest) return;
+        console.error(error);
+        statusText.textContent = "급식 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+      }
+    }
+
+    document.getElementById("prev").addEventListener("click", () => moveDate(-1));
+    document.getElementById("next").addEventListener("click", () => moveDate(1));
+    dateInput.addEventListener("change", () => loadMeal(dateInput.value));
+
+    dateInput.value = getKoreaToday();
+    loadMeal(dateInput.value);
+  </script>
+</body>
+</html>
