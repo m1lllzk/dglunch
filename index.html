@@ -14,7 +14,7 @@
       font-family: "Courier New", monospace;
       font-weight: bold;
       color: #2b2b2b;
-      background: linear-gradient(#6fa8ff, #bfe0ff) fixed;
+      background: #0b1030;
     }
 
     /* 배경 장식 */
@@ -24,40 +24,25 @@
       overflow: hidden;
       pointer-events: none;
       z-index: 0;
+      background: linear-gradient(#070b24, #2b3a73);
     }
-    .sun {
+    .moon {
       position: absolute;
       top: 40px;
       right: 8%;
       width: 64px;
       height: 64px;
-      background: #fff36b;
-      box-shadow: 0 0 0 10px rgba(255, 243, 107, 0.45);
+      background: #e8ecf5;
+      box-shadow: inset -16px -16px 0 #c5cbdc, 0 0 0 10px rgba(232, 236, 245, 0.2);
     }
-    .cloud {
+    .snow {
       position: absolute;
-      left: -180px;
-      width: 144px;
-      height: 32px;
+      top: -10px;
       background: #fff;
-      opacity: 0.9;
-      animation: drift 60s linear infinite;
+      animation: fall linear infinite;
     }
-    .cloud::before {
-      content: "";
-      position: absolute;
-      left: 32px;
-      top: -24px;
-      width: 64px;
-      height: 24px;
-      background: #fff;
-    }
-    .cloud.one { top: 80px; }
-    .cloud.two { top: 220px; animation-duration: 85s; animation-delay: -40s; }
-    .cloud.three { top: 360px; animation-duration: 70s; animation-delay: -15s; }
-
-    @keyframes drift {
-      to { transform: translateX(calc(100vw + 220px)); }
+    @keyframes fall {
+      to { transform: translate(40px, calc(100vh + 20px)); }
     }
 
     .tree {
@@ -75,8 +60,9 @@
       left: -44px;
       width: 96px;
       height: 64px;
-      background: #3c8c2f;
-      box-shadow: inset -16px -16px 0 #2f7325;
+      background: #24603a;
+      border-top: 12px solid #fff;
+      box-shadow: inset -16px -16px 0 #1b4a2c;
     }
     .tree::after {
       content: "";
@@ -85,12 +71,13 @@
       left: -28px;
       width: 64px;
       height: 32px;
-      background: #4aa23a;
+      background: #2d7245;
+      border-top: 12px solid #fff;
     }
     .tree.left { left: 8%; }
     .tree.right { right: 10%; }
 
-    /* 잔디와 흙 블록 */
+    /* 눈 덮인 흙 블록 */
     .ground {
       position: absolute;
       bottom: 0;
@@ -98,8 +85,8 @@
       height: 128px;
       image-rendering: pixelated;
       background:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%235fb03c' d='M0 0h64v16H0zM8 16h8v8H8zM32 16h16v8H32zM56 16h8v8h-8z'/%3E%3Cpath fill='%2379c850' d='M8 0h8v8H8zM32 8h8v8h-8zM48 0h8v8h-8z'/%3E%3C/svg%3E") top left repeat-x,
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23866043' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23593d29' d='M8 8h8v8H8zM40 24h8v8h-8zM16 48h8v8h-8zM56 56h8v8h-8z'/%3E%3Cpath fill='%23a97d55' d='M32 0h8v8h-8zM0 32h8v8H0zM24 32h8v8h-8zM48 40h8v8h-8z'/%3E%3C/svg%3E") repeat;
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23f4f8ff' d='M0 0h64v16H0zM8 16h8v8H8zM32 16h16v8H32zM56 16h8v8h-8z'/%3E%3Cpath fill='%23d3e2f5' d='M8 0h8v8H8zM32 8h8v8h-8zM48 0h8v8h-8z'/%3E%3C/svg%3E") top left repeat-x,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23664a38' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23453123' d='M8 8h8v8H8zM40 24h8v8h-8zM16 48h8v8h-8zM56 56h8v8h-8z'/%3E%3Cpath fill='%23806048' d='M32 0h8v8h-8zM0 32h8v8H0zM24 32h8v8h-8zM48 40h8v8h-8z'/%3E%3C/svg%3E") repeat;
     }
 
     /* 급식판 */
@@ -121,8 +108,8 @@
       text-align: center;
       color: #fff;
       text-shadow: 3px 3px 0 #3f3f3f;
-      background: #8b6239;
-      border: 4px solid #5a3d22;
+      background: #a52a2a;
+      border: 4px solid #246b3a;
     }
     .date-bar { display: flex; gap: 10px; }
 
@@ -139,7 +126,7 @@
       background: #777;
       border-color: #aaa #444 #444 #aaa;
     }
-    button:hover { background: #6d82c4; }
+    button:hover { background: #a52a2a; }
     button:active { border-color: #444 #aaa #aaa #444; }
 
     input {
@@ -174,17 +161,14 @@
 </head>
 <body>
   <div class="scenery" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="cloud one"></div>
-    <div class="cloud two"></div>
-    <div class="cloud three"></div>
+    <div class="moon"></div>
     <div class="tree left"></div>
     <div class="tree right"></div>
     <div class="ground"></div>
   </div>
 
   <main>
-    <h1>⛏️ 당곡고 점심 급식 🍖</h1>
+    <h1>🎄 당곡고 점심 급식 ⛄</h1>
 
     <div class="date-bar">
       <button type="button" id="prev" aria-label="이전 날">◀</button>
@@ -206,6 +190,21 @@
     const statusText = document.getElementById("status");
     const menuList = document.getElementById("menu");
     const calorieText = document.getElementById("calorie");
+
+    // 눈송이 만들기: 위치, 크기, 속도, 시작 시점을 무작위로 설정
+    const scenery = document.querySelector(".scenery");
+    for (let i = 0; i < 80; i++) {
+      const snow = document.createElement("div");
+      const size = 3 + Math.random() * 5;
+      const duration = 6 + Math.random() * 8;
+
+      snow.className = "snow";
+      snow.style.left = `${Math.random() * 100}%`;
+      snow.style.width = snow.style.height = `${size}px`;
+      snow.style.animationDuration = `${duration}s`;
+      snow.style.animationDelay = `${-Math.random() * duration}s`;
+      scenery.appendChild(snow);
+    }
 
     // 가장 마지막 요청 번호 (늦게 온 이전 응답을 무시하기 위해 사용)
     let latestRequest = 0;
@@ -249,7 +248,7 @@
         statusText.textContent = "날짜를 선택해 주세요.";
         return;
       }
-      statusText.textContent = "블록 캐는 중...⛏️";
+      statusText.textContent = "눈 속에서 급식 찾는 중...❄️";
 
       const params = new URLSearchParams({
         Type: "json",
