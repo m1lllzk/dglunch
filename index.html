@@ -6,46 +6,197 @@
   <title>당곡고등학교 급식</title>
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 24px 16px;
-      font-family: system-ui, sans-serif;
-      background: #f2f5f9;
-      color: #222;
+      min-height: 100vh;
+      padding: 32px 16px 170px;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      color: #2b2b2b;
+      background: linear-gradient(#6fa8ff, #bfe0ff) fixed;
     }
-    main {
-      max-width: 420px;
-      margin: 0 auto;
-      padding: 24px;
+
+    /* 배경 장식 */
+    .scenery {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .sun {
+      position: absolute;
+      top: 40px;
+      right: 8%;
+      width: 64px;
+      height: 64px;
+      background: #fff36b;
+      box-shadow: 0 0 0 10px rgba(255, 243, 107, 0.45);
+    }
+    .cloud {
+      position: absolute;
+      left: -180px;
+      width: 144px;
+      height: 32px;
       background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      opacity: 0.9;
+      animation: drift 60s linear infinite;
     }
-    h1 { margin-top: 0; font-size: 1.4rem; text-align: center; }
-    label { display: block; margin-bottom: 6px; font-weight: bold; }
-    input {
+    .cloud::before {
+      content: "";
+      position: absolute;
+      left: 32px;
+      top: -24px;
+      width: 64px;
+      height: 24px;
+      background: #fff;
+    }
+    .cloud.one { top: 80px; }
+    .cloud.two { top: 220px; animation-duration: 85s; animation-delay: -40s; }
+    .cloud.three { top: 360px; animation-duration: 70s; animation-delay: -15s; }
+
+    @keyframes drift {
+      to { transform: translateX(calc(100vw + 220px)); }
+    }
+
+    .tree {
+      position: absolute;
+      bottom: 128px;
+      width: 24px;
+      height: 80px;
+      background: #6b4a2b;
+      border-left: 8px solid #54381f;
+    }
+    .tree::before {
+      content: "";
+      position: absolute;
+      bottom: 64px;
+      left: -44px;
+      width: 96px;
+      height: 64px;
+      background: #3c8c2f;
+      box-shadow: inset -16px -16px 0 #2f7325;
+    }
+    .tree::after {
+      content: "";
+      position: absolute;
+      bottom: 128px;
+      left: -28px;
+      width: 64px;
+      height: 32px;
+      background: #4aa23a;
+    }
+    .tree.left { left: 8%; }
+    .tree.right { right: 10%; }
+
+    /* 잔디와 흙 블록 */
+    .ground {
+      position: absolute;
+      bottom: 0;
       width: 100%;
-      padding: 10px;
-      font-size: 1rem;
-      border: 1px solid #ccd;
-      border-radius: 8px;
+      height: 128px;
+      image-rendering: pixelated;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%235fb03c' d='M0 0h64v16H0zM8 16h8v8H8zM32 16h16v8H32zM56 16h8v8h-8z'/%3E%3Cpath fill='%2379c850' d='M8 0h8v8H8zM32 8h8v8h-8zM48 0h8v8h-8z'/%3E%3C/svg%3E") top left repeat-x,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23866043' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23593d29' d='M8 8h8v8H8zM40 24h8v8h-8zM16 48h8v8h-8zM56 56h8v8h-8z'/%3E%3Cpath fill='%23a97d55' d='M32 0h8v8h-8zM0 32h8v8H0zM24 32h8v8h-8zM48 40h8v8h-8z'/%3E%3C/svg%3E") repeat;
     }
-    #status { margin: 20px 0 0; text-align: center; color: #666; }
-    ul { padding: 0; list-style: none; }
-    li { padding: 10px 0; border-bottom: 1px solid #eee; text-align: center; }
-    #calorie { text-align: right; font-weight: bold; color: #2563eb; }
+
+    /* 급식판 */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #c6c6c6;
+      border: 6px solid;
+      border-color: #fff #555 #555 #fff;
+      box-shadow: 0 0 0 4px #000;
+    }
+    h1 {
+      margin: 0 0 16px;
+      padding: 10px;
+      font-size: 1.3rem;
+      text-align: center;
+      color: #fff;
+      text-shadow: 3px 3px 0 #3f3f3f;
+      background: #8b6239;
+      border: 4px solid #5a3d22;
+    }
+    .date-bar { display: flex; gap: 10px; }
+
+    button, input {
+      font: inherit;
+      font-size: 1rem;
+      border: 4px solid;
+    }
+    button {
+      width: 52px;
+      cursor: pointer;
+      color: #fff;
+      text-shadow: 2px 2px 0 #333;
+      background: #777;
+      border-color: #aaa #444 #444 #aaa;
+    }
+    button:hover { background: #6d82c4; }
+    button:active { border-color: #444 #aaa #aaa #444; }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px;
+      text-align: center;
+      background: #fff;
+      border-color: #555 #fff #fff #555;
+    }
+
+    .board {
+      min-height: 280px;
+      margin-top: 16px;
+      padding: 12px;
+      color: #fff;
+      text-shadow: 2px 2px 0 #222;
+      background: #8b8b8b;
+      border: 4px solid;
+      border-color: #555 #fff #fff #555;
+    }
+    #status { text-align: center; }
+    #status:empty { display: none; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li {
+      padding: 9px 0;
+      text-align: center;
+      border-bottom: 3px dashed #aaa;
+    }
+    #calorie { text-align: right; color: #ffff55; }
   </style>
 </head>
 <body>
+  <div class="scenery" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud one"></div>
+    <div class="cloud two"></div>
+    <div class="cloud three"></div>
+    <div class="tree left"></div>
+    <div class="tree right"></div>
+    <div class="ground"></div>
+  </div>
+
   <main>
-    <h1>🍚 당곡고 점심 급식</h1>
+    <h1>⛏️ 당곡고 점심 급식 🍖</h1>
 
-    <label for="date">날짜 선택</label>
-    <input type="date" id="date">
+    <div class="date-bar">
+      <button type="button" id="prev" aria-label="이전 날">◀</button>
+      <input type="date" id="date" aria-label="날짜 선택">
+      <button type="button" id="next" aria-label="다음 날">▶</button>
+    </div>
 
-    <p id="status" aria-live="polite"></p>
-    <ul id="menu"></ul>
-    <p id="calorie"></p>
+    <div class="board">
+      <p id="status" aria-live="polite"></p>
+      <ul id="menu"></ul>
+      <p id="calorie"></p>
+    </div>
   </main>
 
   <script>
@@ -72,6 +223,14 @@
       return `${get("year")}-${get("month")}-${get("day")}`;
     }
 
+    // 날짜를 days일만큼 이동 (UTC로만 계산해서 시간대 영향을 없앰)
+    function moveDate(days) {
+      const date = new Date(dateInput.value || getKoreaToday());
+      date.setUTCDate(date.getUTCDate() + days);
+      dateInput.value = date.toISOString().slice(0, 10);
+      loadMeal(dateInput.value);
+    }
+
     // "<br/>"로 나누고 알레르기 번호 괄호를 제거
     function parseMenu(text) {
       return text
@@ -90,7 +249,7 @@
         statusText.textContent = "날짜를 선택해 주세요.";
         return;
       }
-      statusText.textContent = "불러오는 중...";
+      statusText.textContent = "블록 캐는 중...⛏️";
 
       const params = new URLSearchParams({
         Type: "json",
@@ -133,6 +292,8 @@
       }
     }
 
+    document.getElementById("prev").addEventListener("click", () => moveDate(-1));
+    document.getElementById("next").addEventListener("click", () => moveDate(1));
     dateInput.addEventListener("change", () => loadMeal(dateInput.value));
 
     dateInput.value = getKoreaToday();
