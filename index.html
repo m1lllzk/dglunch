@@ -6,24 +6,22 @@
   <title>당곡고등학교 급식</title>
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 32px 16px 170px;
+      padding: 32px 16px 300px;
       font-family: "Courier New", monospace;
       font-weight: bold;
       color: #2b2b2b;
       background: #0b1030;
     }
 
-    /* 배경 장식 */
+    /* 배경 */
     .scenery {
       position: fixed;
       inset: 0;
       overflow: hidden;
       pointer-events: none;
-      z-index: 0;
       background: linear-gradient(#070b24, #2b3a73);
     }
     .moon {
@@ -35,58 +33,71 @@
       background: #e8ecf5;
       box-shadow: inset -16px -16px 0 #c5cbdc, 0 0 0 10px rgba(232, 236, 245, 0.2);
     }
+    .star {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fff6a8;
+      animation: blink 2s steps(2) infinite;
+    }
     .snow {
       position: absolute;
       top: -10px;
       background: #fff;
       animation: fall linear infinite;
     }
-    @keyframes fall {
-      to { transform: translate(40px, calc(100vh + 20px)); }
-    }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    @keyframes fall { to { transform: translate(40px, calc(100vh + 20px)); } }
 
-    .tree {
-      position: absolute;
-      bottom: 128px;
-      width: 24px;
-      height: 80px;
-      background: #6b4a2b;
-      border-left: 8px solid #54381f;
-    }
-    .tree::before {
-      content: "";
-      position: absolute;
-      bottom: 64px;
-      left: -44px;
-      width: 96px;
-      height: 64px;
-      background: #24603a;
-      border-top: 12px solid #fff;
-      box-shadow: inset -16px -16px 0 #1b4a2c;
-    }
-    .tree::after {
-      content: "";
-      position: absolute;
-      bottom: 128px;
-      left: -28px;
-      width: 64px;
-      height: 32px;
-      background: #2d7245;
-      border-top: 12px solid #fff;
-    }
-    .tree.left { left: 8%; }
-    .tree.right { right: 10%; }
-
-    /* 눈 덮인 흙 블록 */
     .ground {
       position: absolute;
       bottom: 0;
       width: 100%;
-      height: 128px;
-      image-rendering: pixelated;
+      height: 96px;
       background:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23f4f8ff' d='M0 0h64v16H0zM8 16h8v8H8zM32 16h16v8H32zM56 16h8v8h-8z'/%3E%3Cpath fill='%23d3e2f5' d='M8 0h8v8H8zM32 8h8v8h-8zM48 0h8v8h-8z'/%3E%3C/svg%3E") top left repeat-x,
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23664a38' d='M0 0h64v64H0z'/%3E%3Cpath fill='%23453123' d='M8 8h8v8H8zM40 24h8v8h-8zM16 48h8v8h-8zM56 56h8v8h-8z'/%3E%3Cpath fill='%23806048' d='M32 0h8v8h-8zM0 32h8v8H0zM24 32h8v8h-8zM48 40h8v8h-8z'/%3E%3C/svg%3E") repeat;
+    }
+
+    /* 캐릭터와 장식 */
+    .deco {
+      position: absolute;
+      bottom: 96px;
+      shape-rendering: crispEdges;
+    }
+    .hero {
+      left: 8%;
+      width: 100px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      z-index: 2;
+      position: fixed;
+    }
+    .hero svg { display: block; width: 100%; shape-rendering: crispEdges; }
+    .hero:hover { animation: jump 0.5s ease infinite; }
+    @keyframes jump { 50% { transform: translateY(-16px); } }
+    .bubble {
+      position: fixed;
+      left: 4%;
+      bottom: 260px;
+      z-index: 2;
+      max-width: 220px;
+      padding: 8px 12px;
+      background: #fff;
+      border: 4px solid #000;
+    }
+    .snowman { right: 30%; width: 80px; }
+    .xmas { right: 4%; width: 150px; }
+    .gifts { left: 28%; width: 110px; }
+    .light { animation: blink 1s steps(2) infinite; }
+    .light.late { animation-delay: -0.5s; }
+
+    @media (max-width: 700px) {
+      .snowman { right: 36%; width: 60px; }
+      .xmas { width: 120px; }
+      .gifts { display: none; }
     }
 
     /* 급식판 */
@@ -112,23 +123,19 @@
       border: 4px solid #246b3a;
     }
     .date-bar { display: flex; gap: 10px; }
-
-    button, input {
+    .date-bar button, input {
       font: inherit;
       font-size: 1rem;
       border: 4px solid;
     }
-    button {
+    .date-bar button {
       width: 52px;
       cursor: pointer;
       color: #fff;
-      text-shadow: 2px 2px 0 #333;
       background: #777;
       border-color: #aaa #444 #444 #aaa;
     }
-    button:hover { background: #a52a2a; }
-    button:active { border-color: #444 #aaa #aaa #444; }
-
+    .date-bar button:hover { background: #a52a2a; }
     input {
       flex: 1;
       min-width: 0;
@@ -137,7 +144,6 @@
       background: #fff;
       border-color: #555 #fff #fff #555;
     }
-
     .board {
       min-height: 280px;
       margin-top: 16px;
@@ -162,141 +168,17 @@
 <body>
   <div class="scenery" aria-hidden="true">
     <div class="moon"></div>
-    <div class="tree left"></div>
-    <div class="tree right"></div>
     <div class="ground"></div>
-  </div>
 
-  <main>
-    <h1>🎄 당곡고 점심 급식 ⛄</h1>
+    <!-- 눈사람 -->
+    <svg class="deco snowman" viewBox="0 0 10 16">
+      <path fill="#fff" d="M2 3h6v5H2zM1 8h8v8H1z"/>
+      <path fill="#222" d="M2 0h6v3H2zM3 4h1v1H3zM6 4h1v1H6zM4 10h1v1H4zM4 13h1v1H4z"/>
+      <path fill="#f28c28" d="M5 5h3v1H5z"/>
+      <path fill="#d33" d="M2 7h6v2H2zM6 9h2v3H6z"/>
+    </svg>
 
-    <div class="date-bar">
-      <button type="button" id="prev" aria-label="이전 날">◀</button>
-      <input type="date" id="date" aria-label="날짜 선택">
-      <button type="button" id="next" aria-label="다음 날">▶</button>
-    </div>
-
-    <div class="board">
-      <p id="status" aria-live="polite"></p>
-      <ul id="menu"></ul>
-      <p id="calorie"></p>
-    </div>
-  </main>
-
-  <script>
-    const API_URL = "https://open.neis.go.kr/hub/mealServiceDietInfo";
-
-    const dateInput = document.getElementById("date");
-    const statusText = document.getElementById("status");
-    const menuList = document.getElementById("menu");
-    const calorieText = document.getElementById("calorie");
-
-    // 눈송이 만들기: 위치, 크기, 속도, 시작 시점을 무작위로 설정
-    const scenery = document.querySelector(".scenery");
-    for (let i = 0; i < 80; i++) {
-      const snow = document.createElement("div");
-      const size = 3 + Math.random() * 5;
-      const duration = 6 + Math.random() * 8;
-
-      snow.className = "snow";
-      snow.style.left = `${Math.random() * 100}%`;
-      snow.style.width = snow.style.height = `${size}px`;
-      snow.style.animationDuration = `${duration}s`;
-      snow.style.animationDelay = `${-Math.random() * duration}s`;
-      scenery.appendChild(snow);
-    }
-
-    // 가장 마지막 요청 번호 (늦게 온 이전 응답을 무시하기 위해 사용)
-    let latestRequest = 0;
-
-    // 한국 시간 기준 오늘 날짜를 YYYY-MM-DD 형식으로 반환
-    function getKoreaToday() {
-      const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Seoul",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).formatToParts(new Date());
-
-      const get = type => parts.find(p => p.type === type).value;
-      return `${get("year")}-${get("month")}-${get("day")}`;
-    }
-
-    // 날짜를 days일만큼 이동 (UTC로만 계산해서 시간대 영향을 없앰)
-    function moveDate(days) {
-      const date = new Date(dateInput.value || getKoreaToday());
-      date.setUTCDate(date.getUTCDate() + days);
-      dateInput.value = date.toISOString().slice(0, 10);
-      loadMeal(dateInput.value);
-    }
-
-    // "<br/>"로 나누고 알레르기 번호 괄호를 제거
-    function parseMenu(text) {
-      return text
-        .split(/<br\s*\/?>/i)
-        .map(item => item.replace(/\s*\(\s*[\d.\s]+\)/g, "").trim())
-        .filter(item => item !== "");
-    }
-
-    async function loadMeal(date) {
-      const requestId = ++latestRequest;
-
-      menuList.replaceChildren();
-      calorieText.textContent = "";
-
-      if (!date) {
-        statusText.textContent = "날짜를 선택해 주세요.";
-        return;
-      }
-      statusText.textContent = "눈 속에서 급식 찾는 중...❄️";
-
-      const params = new URLSearchParams({
-        Type: "json",
-        ATPT_OFCDC_SC_CODE: "B10",
-        SD_SCHUL_CODE: "7010073",
-        MMEAL_SC_CODE: "2",
-        MLSV_YMD: date.replaceAll("-", "")
-      });
-
-      try {
-        const response = await fetch(`${API_URL}?${params}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const data = await response.json();
-
-        // 그사이 다른 날짜를 골랐다면 이 응답은 버림
-        if (requestId !== latestRequest) return;
-
-        if (!data.mealServiceDietInfo) {
-          if (data.RESULT?.CODE === "INFO-200") {
-            statusText.textContent = "이 날은 급식이 없습니다.";
-            return;
-          }
-          throw new Error(data.RESULT?.MESSAGE || "알 수 없는 응답");
-        }
-
-        const meal = data.mealServiceDietInfo[1].row[0];
-
-        for (const name of parseMenu(meal.DDISH_NM)) {
-          const li = document.createElement("li");
-          li.textContent = name;
-          menuList.appendChild(li);
-        }
-
-        calorieText.textContent = `칼로리: ${meal.CAL_INFO}`;
-        statusText.textContent = "";
-      } catch (error) {
-        if (requestId !== latestRequest) return;
-        console.error(error);
-        statusText.textContent = "급식 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
-      }
-    }
-
-    document.getElementById("prev").addEventListener("click", () => moveDate(-1));
-    document.getElementById("next").addEventListener("click", () => moveDate(1));
-    dateInput.addEventListener("change", () => loadMeal(dateInput.value));
-
-    dateInput.value = getKoreaToday();
-    loadMeal(dateInput.value);
-  </script>
-</body>
-</html>
+    <!-- 크리스마스트리 -->
+    <svg class="deco xmas" viewBox="0 0 15 20">
+      <path fill="#6b4a2b" d="M6 16h3v4H6z"/>
+      <path fill="#24603a" d="M5 3h5v4H5zM3 7h9v4H3zM1 11h13v5H1z"/>
